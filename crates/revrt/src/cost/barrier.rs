@@ -162,6 +162,43 @@ impl<T> BarrierLayer<T> {
 /// relaxed from the bottom up: while any higher rank remains, the cell
 /// stays a barrier, so lower ranks are redundant and only the highest one
 /// affects the outcome.
+///
+/// The type parameter `T` is the threshold type shared by every layer. It
+/// must match the element type of the [`FeatureSource`] the barrier is
+/// computed against (`FeatureSource<Elem = T>`), so thresholds are compared
+/// against feature values without any lossy conversion.
+///
+/// # Example
+///
+/// Combine a hard mask with a softer slope restriction. The mask flags
+/// protected cells that can never be crossed, while the slope layer flags
+/// steep cells that may be relaxed if no path is found otherwise:
+///
+/// ```ignore
+/// // Any `FeatureSource<Elem = f32>` exposing "protected" and "slope".
+/// let barrier = Barrier {
+///     layers: Some(vec![
+///         // Hard barrier: `rank == None`, so it is never relaxed.
+///         BarrierLayer {
+///             name: "protected".to_string(),
+///             operator: BarrierOperator::Equal,
+///             threshold: 1.0_f32,
+///             rank: None,
+///         },
+///         // Soft barrier: the first to be dropped when relaxing.
+///         BarrierLayer {
+///             name: "slope".to_string(),
+///             operator: BarrierOperator::GreaterThan,
+///             threshold: 15.0_f32,
+///             rank: Some(1),
+///         },
+///     ]),
+/// };
+///
+/// // Per cell: `BarrierRank::MAX` where protected, `1` on steep-but-open
+/// // cells, and `0` everywhere else.
+/// let ranks = barrier.compute(&features).await?;
+/// ```
 #[derive(Clone, Debug)]
 struct Barrier<T> {
     /// Layers making up the barrier, or `None` when no barrier applies
