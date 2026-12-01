@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795475552317,
+  "lastUpdate": 1796100244916,
   "repoUrl": "https://github.com/NatLabRockies/reVRt",
   "entries": {
     "Rust Benchmark": [
@@ -14951,6 +14951,90 @@ window.BENCHMARK_DATA = {
             "name": "distance/10",
             "value": 300655145,
             "range": "± 6610748",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "9567a97a45c778db01326cfc1e4d8a6e1e708a72",
+          "message": "ci: Bump the github-actions group with 2 updates (#341)\n\nBumps the github-actions group with 2 updates: [github/codeql-action/init](https://github.com/github/codeql-action) and [github/codeql-action/analyze](https://github.com/github/codeql-action).\n\n\nUpdates `github/codeql-action/init` from 4.39.4 to 4.39.5\n- [Release notes](https://github.com/github/codeql-action/releases)\n- [Changelog](https://github.com/github/codeql-action/blob/main/CHANGELOG.md)\n- [Commits](https://github.com/github/codeql-action/compare/1bd86f2fdb4b86187fa4059f16f31a3202acc9ea...915412ff23e8b7659517e607487dbeae018f2934)\n\nUpdates `github/codeql-action/analyze` from 4.39.4 to 4.39.5\n- [Release notes](https://github.com/github/codeql-action/releases)\n- [Changelog](https://github.com/github/codeql-action/blob/main/CHANGELOG.md)\n- [Commits](https://github.com/github/codeql-action/compare/1bd86f2fdb4b86187fa4059f16f31a3202acc9ea...915412ff23e8b7659517e607487dbeae018f2934)\n\n---\nupdated-dependencies:\n- dependency-name: github/codeql-action/init\n  dependency-version: 4.39.5\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: github-actions\n- dependency-name: github/codeql-action/analyze\n  dependency-version: 4.39.5\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: github-actions\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+          "timestamp": "2026-11-30T21:31:09-07:00",
+          "tree_id": "0f4fa6abf6e0efbb799c7795757e3fa4356bdf18",
+          "url": "https://github.com/NatLabRockies/reVRt/commit/9567a97a45c778db01326cfc1e4d8a6e1e708a72"
+        },
+        "date": 1796100243177,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "constant_cost",
+            "value": 47414585,
+            "range": "± 1218508",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "random_cost",
+            "value": 74469613,
+            "range": "± 1400709",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "multiple_near_routes",
+            "value": 62299491,
+            "range": "± 1230804",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "multiple_spread_routes",
+            "value": 91142459,
+            "range": "± 1442942",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "single_chunk",
+            "value": 473178473,
+            "range": "± 14855701",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "distance/0",
+            "value": 141937598,
+            "range": "± 1396639",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "distance/1",
+            "value": 144433037,
+            "range": "± 802265",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "distance/2",
+            "value": 154095320,
+            "range": "± 1779769",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "distance/5",
+            "value": 184442043,
+            "range": "± 1764538",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "distance/10",
+            "value": 297748406,
+            "range": "± 3047930",
             "unit": "ns/iter"
           }
         ]
