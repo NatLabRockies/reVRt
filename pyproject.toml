@@ -65,8 +65,7 @@ dev = [
   "matplotlib>=3.10.8,<4",
   "maturin>=1.9.3,<2",
   "pipreqs>=0.4.13,<0.5",
-  "ruff>=0.15.22",
-  "ruff-lsp>=0.0.62",
+  "ruff>=0.17.7",
 ]
 test = [
   "hypothesis>=6.152.1,<7",
@@ -160,24 +159,24 @@ select = [
   "W",    # Warning
 ]
 ignore = [
-  "B028",    # no-explicit-stacklevel
-  "COM812",  # missing-trailing-comma (incompatible with formatter)
-  "D105",    # undocumented-magic-method
-  "D205",    # blank-line-after-summary
-  "D202",    # no-blank-lines-after-function
-  "D210",    # surrounded-whitespace
-  "D400",    # first-line-should-end-with-a-period
-  "D401",    # non-imperative-mood
-  "D403",    # first-line-capitalized
-  "FURB140", # reimplemented-starmap
-  "I001",    # unsorted-imports
-  "PYI024",  # collections-named-tuple
-  "RUF012",  # mutable-class-default
-  "RUF031",  # incorrectly-parenthesized-tuple-in-subscript
-  "S101",    # assert
-  "S324",    # hashlib-insecure-hash-function
-  "S403",    # suspicious-pickle-import
-  "TRY003",  # raise-vanilla-args
+  "no-explicit-stacklevel",
+  "missing-trailing-comma",  # incompatible with formatter
+  "undocumented-magic-method",
+  "incorrect-blank-line-after-docstring-summar",
+  "blank-line-after-function-docstring",
+  "whitespace-around-docstring-text",
+  "docstring-summary-without-period",
+  "non-imperative-docstring-summary",
+  "docstring-starts-with-lowercase-letter",
+  "reimplemented-starmap",
+  "unsorted-imports",
+  "collections-named-tuple",
+  "mutable-class-default",
+  "incorrectly-parenthesized-tuple-in-subscript",
+  "assert",
+  "hashlib-insecure-hash-function",
+  "suspicious-pickle-import",
+  "raise-exception-with-message",
 ]
 
 [tool.ruff.lint.pycodestyle]
@@ -188,29 +187,29 @@ convention = "numpy"
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = [
-  "F401", # unused-import
+  "unused-import",
 ]
 "revrt/__init__.py" = [
-  "RUF067", # non-empty-init-module
+  "non-empty-init-module",
 ]
 "revrt/routing/cli/finalize.py" = [
-  "PLW2901", # redefined-loop-name
+  "redefined-for-or-with-target",
 ]
 "tests/**.py" = [
-  "ARG001",  # unused-function-argument
-  "INP001",  # implicit-namespace-package
-  "PLC2701", # import-private-name
-  "PLR0914", # too-many-locals
-  "PLR0915", # too-many-statements
-  "PLR2004", # magic-value-comparison
-  "PLR6301", # no-self-use
-  "SLF001",  # private-member-access
-  "W505",    # doc-line-too-long
+  "unused-function-parameter",
+  "implicit-namespace-package",
+  "import-private-name",
+  "too-many-locals",
+  "too-many-statements",
+  "magic-value-comparison",
+  "unused-self",
+  "private-member-access",
+  "doc-line-too-long",
 ]
 "docs/source/conf.py" = [
-  "W505", # doc-line-too-long
-  "E501", # line-too-long
-  "E402", # module-import-not-at-top-of-file
+  "doc-line-too-long",
+  "line-too-long",
+  "module-import-not-at-top-of-file",
 ]
 
 [tool.ruff.lint.pylint]
@@ -289,7 +288,7 @@ jupyter_bokeh = ">=4.0.5,<5"
 matplotlib = ">=3.10.8,<4"
 pip = ">=26.0.1,<27"
 pipreqs = ">=0.4.13,<0.5"
-ruff = ">=0.15.22,<0.16"
+ruff = ">=0.17.7,<0.18"
 ruff-lsp = ">=0.0.62,<0.0.63"
 rust-src = ">=1.96.1,<1.97"
 maturin = ">=1.13.1,<2"
