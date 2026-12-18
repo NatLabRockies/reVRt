@@ -17,7 +17,7 @@ maintainers = [
 ]
 license = { text = "BSD-3-Clause" }
 keywords = ["NLR", "routing", "transmission", "reVRt", "reV", "reVX"]
-requires-python = ">= 3.12"
+requires-python = ">=3.12,<3.15"
 classifiers = [
   "Development Status :: 2 - Pre-Alpha",
   "Intended Audience :: Science/Research",
@@ -34,16 +34,16 @@ classifiers = [
 dependencies = [
   "affine>=3.0.0,<4",
   "bokeh>=3.9.0,<4",             # for dask performance report
-  "dask>=2026.3.0,<2027",
-  "distributed>=2026.3.0,<2027",
+  "dask>=2026.8.0,<2027",
+  "distributed>=2026.8.0,<2027",
   "fiona>=1.10.1,<2",
   "geopandas>=1.2.1,<2",
   "numpy>=2.4.3,<3",
   "odc-geo>=0.5.1,<0.6",
-  "pandas >=2.2.3,<3",
+  "pandas >=3.0.5,<4",
   "pydantic>=2.13.3,<3",
   "python-slugify>=8.0.4,<9",
-  "NLR-GAPs>=0.10.0,<0.11",
+  "NLR-GAPs>=0.12.1,<0.13",
   "rasterio>=1.5.2,<2",
   "rioxarray>=0.25.2,<0.26",
   "shapely>=2.2.0,<3",
@@ -255,15 +255,15 @@ NLR-reVRt = { path = ".", editable = true }
 c-compiler = ">=1.11.0,<2"
 cxx-compiler = ">=1.11.0,<2"
 pkg-config = ">=0.29.2,<1"
-python = ">=3.12"
+python = ">=3.12,<3.15"
 rust = ">=1.96.1,<1.97"
 # package
 affine = ">=3.0.0,<4"
 bokeh = ">=3.9.0,<4"
-dask = ">=2026.3.0,<2027"
-distributed = ">=2026.3.0,<2027"
+dask = ">=2026.8.0,<2027"
+distributed = ">=2026.8.0,<2027"
 fiona = ">=1.10.1,<2"
-pandas = ">=2.2.3,<3"
+pandas = ">=3.0.5,<4"
 geopandas = ">=1.2.1,<2"
 numpy = ">=2.4.3,<3"
 odc-geo = ">=0.5.1,<0.6"
