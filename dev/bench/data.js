@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797556104887,
+  "lastUpdate": 1797632775580,
   "repoUrl": "https://github.com/NatLabRockies/reVRt",
   "entries": {
     "Rust Benchmark": [
@@ -15119,6 +15119,90 @@ window.BENCHMARK_DATA = {
             "name": "distance/10",
             "value": 280373801,
             "range": "± 51402265",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "ppinchuk@nrel.gov",
+            "name": "Paul Pinchuk",
+            "username": "ppinchuk"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "f07ff6340f1612c72ceae7c5b6309630ce37c261",
+          "message": "Dep update (#343)\n\n* Bump ruff version and add directives\n\n* fix name\n\n* Update directives\n\n* Bump deps\n\n* re-enable 3.14 tests to check\n\n* Bump deps and update lockfile\n\n* Revert 3.14 tests\n\n* Update min versions\n\n* bump deps\n\n* Use min version of deps\n\n* Fix tests\n\n* Relax dep\n\n* Update lockfile\n\n* Fix wrong shapely version\n\n* Catch only reVRt warnings",
+          "timestamp": "2026-12-18T15:02:01-07:00",
+          "tree_id": "bd79bf8923351ba61c8fce0cada9c915aa079686",
+          "url": "https://github.com/NatLabRockies/reVRt/commit/f07ff6340f1612c72ceae7c5b6309630ce37c261"
+        },
+        "date": 1797632774118,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "constant_cost",
+            "value": 37047390,
+            "range": "± 5128962",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "random_cost",
+            "value": 50166550,
+            "range": "± 8186153",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "multiple_near_routes",
+            "value": 43885553,
+            "range": "± 4210632",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "multiple_spread_routes",
+            "value": 67556563,
+            "range": "± 10348211",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "single_chunk",
+            "value": 382573915,
+            "range": "± 69604729",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "distance/0",
+            "value": 113154400,
+            "range": "± 2863475",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "distance/1",
+            "value": 115058161,
+            "range": "± 6821342",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "distance/2",
+            "value": 122876364,
+            "range": "± 22324799",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "distance/5",
+            "value": 148683245,
+            "range": "± 9610328",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "distance/10",
+            "value": 237502709,
+            "range": "± 14963912",
             "unit": "ns/iter"
           }
         ]
