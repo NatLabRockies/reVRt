@@ -45,7 +45,8 @@ WATER_MULTIPLIER = 10.0
 class DryCostsCreator(BaseLayerCreator):
     """Class to create and save dry transmission cost layers"""
 
-    def build(  # ruff:ignore[too-many-arguments, too-many-positional-arguments]
+    # ruff:ignore[too-many-parameters, too-many-positional-parameters]
+    def build(
         self,
         iso_region_tiff,
         nlcd_tiff,

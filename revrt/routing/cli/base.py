@@ -1,7 +1,6 @@
 """reVRt routing CLI functions and helpers"""
 
 import logging
-import contextlib
 from math import ceil, isfinite
 from numbers import Real
 from pathlib import Path
@@ -211,7 +210,8 @@ class RouteToDefinitionConverter(ABC):
                     ),
                     axis=1,
                 )
-                routes = routes[mask]  # ruff:ignore[redefined-loop-name]
+                # ruff:ignore[redefined-for-or-with-target]
+                routes = routes[mask]
 
             if routes.empty:
                 continue
@@ -398,7 +398,7 @@ def _run_all_lcp_batches(
 def route_points_subset(route_points, split_params):
     """[NOT PUBLIC API] Get indices of points sorted by location"""
 
-    with contextlib.suppress(TypeError, UnicodeDecodeError):
+    if not isinstance(route_points, pd.DataFrame):
         route_points = pd.read_csv(route_points)
 
     sort_cols = ["start_lat", "start_lon"]

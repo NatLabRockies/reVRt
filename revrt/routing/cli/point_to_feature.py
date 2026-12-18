@@ -182,7 +182,8 @@ class PointToFeatureRouteDefinitionConverter(RouteToDefinitionConverter):
         return rows, cols
 
 
-def compute_lcp_routes(  # ruff:ignore[too-many-arguments, too-many-positional-arguments]
+# ruff:ignore[too-many-parameters, too-many-positional-parameters]
+def compute_lcp_routes(
     cost_fpath,
     out_dir,
     job_name,

@@ -1,6 +1,5 @@
 """reVRt routing module utilities"""
 
-import contextlib
 import logging
 from collections.abc import Iterable, Mapping
 from itertools import batched, product
@@ -548,7 +547,7 @@ def points_csv_to_geo_dataframe(points, crs, transform):
         `start_row` and `start_col` columns giving the row and column
         indices in the cost raster.
     """
-    with contextlib.suppress(TypeError, UnicodeDecodeError):
+    if not isinstance(points, pd.DataFrame):
         points = pd.read_csv(points)
 
     points = convert_lat_lon_to_row_col(

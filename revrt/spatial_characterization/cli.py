@@ -397,7 +397,8 @@ def _preprocess_stats_config(
         ("_row_width_ranges", row_width_ranges),
     ):
         if isinstance(user_input, str):
-            user_input = load_config(user_input)  # ruff:ignore[redefined-loop-name]
+            # ruff:ignore[redefined-for-or-with-target]
+            user_input = load_config(user_input)
 
         config[key] = user_input
 
