@@ -145,7 +145,7 @@ jobs:
         # Fiona currently falls back to an sdist on Python 3.14, which
         # requires a system GDAL install that this tox job does not provide.
         # When this is fixed on Fiona's end, we can re-enable Python 3.14 testing here.
-        python-version: ['3.13', '3.12', '3.14']
+        python-version: ['3.13', '3.12']
 
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
