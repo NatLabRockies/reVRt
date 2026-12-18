@@ -32,7 +32,7 @@ classifiers = [
   "Topic :: Software Development :: Libraries :: Application Frameworks",
 ]
 dependencies = [
-  "affine>=2.4.0,<3",
+  "affine>=3.0.0,<4",
   "bokeh>=3.9.0,<4",             # for dask performance report
   "dask>=2026.3.0,<2027",
   "distributed>=2026.3.0,<2027",
@@ -258,7 +258,7 @@ pkg-config = ">=0.29.2,<1"
 python = ">=3.12"
 rust = ">=1.96.1,<1.97"
 # package
-affine = ">=2.4.0,<3"
+affine = ">=3.0.0,<4"
 bokeh = ">=3.9.0,<4"
 dask = ">=2026.3.0,<2027"
 distributed = ">=2026.3.0,<2027"
