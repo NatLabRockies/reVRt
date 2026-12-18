@@ -23,7 +23,8 @@ from revrt.warn import revrtWarning
 logger = logging.getLogger(__name__)
 
 
-def point_to_feature_route_table(  # ruff:ignore[too-many-arguments, too-many-positional-arguments]
+# ruff:ignore[too-many-parameters, too-many-positional-parameters]
+def point_to_feature_route_table(
     cost_fpath,
     features_fpath,
     out_dir,

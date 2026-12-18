@@ -211,7 +211,8 @@ class RouteToDefinitionConverter(ABC):
                     ),
                     axis=1,
                 )
-                routes = routes[mask]  # ruff:ignore[redefined-loop-name]
+                # ruff:ignore[redefined-for-or-with-target]
+                routes = routes[mask]
 
             if routes.empty:
                 continue
