@@ -162,7 +162,7 @@ ignore = [
   "no-explicit-stacklevel",
   "missing-trailing-comma",  # incompatible with formatter
   "undocumented-magic-method",
-  "incorrect-blank-line-after-docstring-summar",
+  "incorrect-blank-line-after-docstring-summary",
   "blank-line-after-function-docstring",
   "whitespace-around-docstring-text",
   "docstring-summary-without-period",

@@ -1,4 +1,4 @@
-# ruff: file-ignore[invalid-class-name]
+# ruff: file-ignore[non-camel-case-class-name]
 """Custom Warning for reVRt"""
 
 import logging

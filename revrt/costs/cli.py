@@ -95,7 +95,8 @@ def build_masks(
     )
 
 
-def build_routing_layer_file(  # ruff:ignore[too-many-positional-arguments, too-many-arguments]
+# ruff:ignore[too-many-positional-parameters, too-many-parameters]
+def build_routing_layer_file(
     routing_file,
     template_file=None,
     input_layer_dir=".",

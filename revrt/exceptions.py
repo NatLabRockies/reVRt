@@ -1,4 +1,4 @@
-# ruff: file-ignore[invalid-class-name, unused-import]
+# ruff: file-ignore[non-camel-case-class-name, unused-import]
 """Custom Exceptions and Errors for revrt"""
 
 import logging
