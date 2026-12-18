@@ -1059,7 +1059,10 @@ def test_tracked_layers_invalid_configs_warn(
     assert_message_was_logged("must specify an 'agg_method' key", "WARNING")
 
     try:
-        assert len(warning_record) == 3
+        assert (
+            sum(issubclass(w.category, revrtWarning) for w in warning_record)
+            == 3
+        )
     finally:
         routing_layers.close()
 
