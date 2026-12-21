@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797632775580,
+  "lastUpdate": 1797885778938,
   "repoUrl": "https://github.com/NatLabRockies/reVRt",
   "entries": {
     "Rust Benchmark": [
@@ -15203,6 +15203,90 @@ window.BENCHMARK_DATA = {
             "name": "distance/10",
             "value": 237502709,
             "range": "± 14963912",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "fc99c5249539009791db68aff4fbbc2665b92a26",
+          "message": "ci: Bump the github-actions group with 4 updates (#344)\n\nBumps the github-actions group with 4 updates: [prefix-dev/setup-pixi](https://github.com/prefix-dev/setup-pixi), [github/codeql-action/init](https://github.com/github/codeql-action), [github/codeql-action/analyze](https://github.com/github/codeql-action) and [release-drafter/release-drafter](https://github.com/release-drafter/release-drafter).\n\n\nUpdates `prefix-dev/setup-pixi` from 0.11.3 to 0.11.4\n- [Release notes](https://github.com/prefix-dev/setup-pixi/releases)\n- [Commits](https://github.com/prefix-dev/setup-pixi/compare/9936258fee697aff89b3fed6ca1f80a382ef694e...d1af373bdf6d2a003fc7eb787cdc422fc85ab0aa)\n\nUpdates `github/codeql-action/init` from 4.39.6 to 4.39.7\n- [Release notes](https://github.com/github/codeql-action/releases)\n- [Changelog](https://github.com/github/codeql-action/blob/main/CHANGELOG.md)\n- [Commits](https://github.com/github/codeql-action/compare/819595899d1cfe1cc8699600736abce75d59edb3...536ab0cf61cdc964bbc218ac93b5274e7c297b2c)\n\nUpdates `github/codeql-action/analyze` from 4.39.6 to 4.39.7\n- [Release notes](https://github.com/github/codeql-action/releases)\n- [Changelog](https://github.com/github/codeql-action/blob/main/CHANGELOG.md)\n- [Commits](https://github.com/github/codeql-action/compare/819595899d1cfe1cc8699600736abce75d59edb3...536ab0cf61cdc964bbc218ac93b5274e7c297b2c)\n\nUpdates `release-drafter/release-drafter` from 7.11.0 to 8.0.0\n- [Release notes](https://github.com/release-drafter/release-drafter/releases)\n- [Commits](https://github.com/release-drafter/release-drafter/compare/d1a19e60e81a7e650d00a7de9277f87e439117ea...219950ee989b0cc9e6515de35a006bb6686309b7)\n\n---\nupdated-dependencies:\n- dependency-name: prefix-dev/setup-pixi\n  dependency-version: 0.11.4\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: github-actions\n- dependency-name: github/codeql-action/init\n  dependency-version: 4.39.7\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: github-actions\n- dependency-name: github/codeql-action/analyze\n  dependency-version: 4.39.7\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: github-actions\n- dependency-name: release-drafter/release-drafter\n  dependency-version: 8.0.0\n  dependency-type: direct:production\n  update-type: version-update:semver-major\n  dependency-group: github-actions\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-21T13:24:21-07:00",
+          "tree_id": "4ea942582127fc5e4079e7e71fd27adb51982302",
+          "url": "https://github.com/NatLabRockies/reVRt/commit/fc99c5249539009791db68aff4fbbc2665b92a26"
+        },
+        "date": 1797885777625,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "constant_cost",
+            "value": 33419284,
+            "range": "± 4945389",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "random_cost",
+            "value": 33407844,
+            "range": "± 6532122",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "multiple_near_routes",
+            "value": 40786278,
+            "range": "± 2241234",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "multiple_spread_routes",
+            "value": 60790263,
+            "range": "± 3833023",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "single_chunk",
+            "value": 353439226,
+            "range": "± 57143122",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "distance/0",
+            "value": 102558982,
+            "range": "± 4424900",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "distance/1",
+            "value": 112645935,
+            "range": "± 5086561",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "distance/2",
+            "value": 120659105,
+            "range": "± 4952342",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "distance/5",
+            "value": 144094455,
+            "range": "± 20904261",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "distance/10",
+            "value": 231481594,
+            "range": "± 13600547",
             "unit": "ns/iter"
           }
         ]
