@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797885778938,
+  "lastUpdate": 1798568801822,
   "repoUrl": "https://github.com/NatLabRockies/reVRt",
   "entries": {
     "Rust Benchmark": [
@@ -15287,6 +15287,90 @@ window.BENCHMARK_DATA = {
             "name": "distance/10",
             "value": 231481594,
             "range": "± 13600547",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "5f303b0f780e86a442dea38c5aac327ad5e47435",
+          "message": "ci: Bump codecov/codecov-action (#345)\n\nBumps the github-actions group with 1 update: [codecov/codecov-action](https://github.com/codecov/codecov-action).\n\n\nUpdates `codecov/codecov-action` from 7.1.1 to 7.2.0\n- [Release notes](https://github.com/codecov/codecov-action/releases)\n- [Changelog](https://github.com/codecov/codecov-action/blob/main/CHANGELOG.md)\n- [Commits](https://github.com/codecov/codecov-action/compare/303a32d7a59b442fa8d48b6a1cc6825c09c847a5...84b928902c8a96b3233d9019a0c1384c2a593d32)\n\n---\nupdated-dependencies:\n- dependency-name: codecov/codecov-action\n  dependency-version: 7.2.0\n  dependency-type: direct:production\n  update-type: version-update:semver-minor\n  dependency-group: github-actions\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-29T11:07:14-07:00",
+          "tree_id": "25467b859839202b274aae777baf2becd4212e35",
+          "url": "https://github.com/NatLabRockies/reVRt/commit/5f303b0f780e86a442dea38c5aac327ad5e47435"
+        },
+        "date": 1798568801015,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "constant_cost",
+            "value": 22666258,
+            "range": "± 395301",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "random_cost",
+            "value": 23925222,
+            "range": "± 214148",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "multiple_near_routes",
+            "value": 35664148,
+            "range": "± 443760",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "multiple_spread_routes",
+            "value": 52903336,
+            "range": "± 514319",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "single_chunk",
+            "value": 202496588,
+            "range": "± 9201534",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "distance/0",
+            "value": 59685612,
+            "range": "± 2341321",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "distance/1",
+            "value": 64561447,
+            "range": "± 3463858",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "distance/2",
+            "value": 71135325,
+            "range": "± 3374478",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "distance/5",
+            "value": 79241102,
+            "range": "± 3045463",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "distance/10",
+            "value": 132428267,
+            "range": "± 3363438",
             "unit": "ns/iter"
           }
         ]
