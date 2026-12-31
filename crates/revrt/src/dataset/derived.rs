@@ -153,23 +153,22 @@ impl DerivedDataWriter {
         chunk_subset: &zarrs::array::ArraySubset,
         is_invariant: bool,
     ) {
-        let output;
-        let layer_name;
-        if is_invariant {
+        let (output, layer_name) = if is_invariant {
             trace!(
                 "Calculating invariant cost for chunk ({}, {}, {})",
                 cb, ci, cj
             );
-            output = self.cost_function.compute(features, true);
-            layer_name = "/cost_invariant";
+            (
+                self.cost_function.compute(features, true),
+                "/cost_invariant",
+            )
         } else {
             trace!(
                 "Calculating length-dependent cost for chunk ({}, {}, {})",
                 cb, ci, cj
             );
-            output = self.cost_function.compute(features, false);
-            layer_name = "/cost";
-        }
+            (self.cost_function.compute(features, false), "/cost")
+        };
 
         trace!("Cost function: {:?}", self.cost_function);
 
