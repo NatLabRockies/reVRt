@@ -2,7 +2,6 @@ mod barrier;
 pub(crate) mod components;
 mod inputs;
 
-use core::f32;
 use ndarray::{ArrayD, Axis, IxDyn, stack};
 use std::convert::TryFrom;
 use tracing::{debug, trace};
