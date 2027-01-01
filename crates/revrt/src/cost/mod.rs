@@ -137,6 +137,11 @@ impl CostFunction {
         }
 
         features.extend(self.drivers.feature_names());
+        trace!(
+            count = features.len(),
+            ?features,
+            "Identified required features"
+        );
         features
     }
 
