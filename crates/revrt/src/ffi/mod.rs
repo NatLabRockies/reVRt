@@ -32,6 +32,7 @@ impl From<Error> for PyErr {
                 PyIOError::new_err(object_store_error.to_string())
             }
             Error::ZarrsArrayCreate(e) => PyIOError::new_err(e.to_string()),
+            err @ Error::FeatureMetadata { .. } => PyIOError::new_err(err.to_string()),
             Error::ZarrsArray(e) => PyIOError::new_err(e.to_string()),
             Error::ZarrsStorage(e) => PyIOError::new_err(e.to_string()),
             Error::ZarrsGroupCreate(e) => PyIOError::new_err(e.to_string()),
@@ -41,6 +42,11 @@ impl From<Error> for PyErr {
             Error::Undefined(msg) => revrtRustError::new_err(msg),
             invalid_dataset_shape @ Error::InvalidDatasetShape { .. } => {
                 PyValueError::new_err(invalid_dataset_shape.to_string())
+            }
+            err @ (Error::NoFeaturesRequested
+            | Error::UnnamedFeatureDimension { .. }
+            | Error::InconsistentFeatureDimensions { .. }) => {
+                PyValueError::new_err(err.to_string())
             }
             invalid_source_band_count @ Error::InvalidSourceBandCount { .. } => {
                 PyValueError::new_err(invalid_source_band_count.to_string())

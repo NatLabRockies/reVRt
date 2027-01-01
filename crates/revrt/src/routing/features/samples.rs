@@ -10,7 +10,7 @@ use object_store::local::LocalFileSystem;
 use rand::RngExt;
 use tempfile::TempDir;
 use zarrs::array::data_type;
-use zarrs::array::{ArrayBuilder, ArraySubset, DataType, FillValue};
+use zarrs::array::{ArrayBuilder, DataType, FillValue};
 use zarrs::filesystem::FilesystemStore;
 use zarrs::group::GroupBuilder;
 use zarrs::storage::{AsyncReadableListableStorage, ReadableWritableListableStorage};
@@ -112,6 +112,10 @@ pub(crate) struct LayerConfig {
     pub(crate) fill: FillStrategy,
     /// Zarr element type to use when writing this layer (default: `Float32`).
     pub(crate) dtype: FeatureDataType,
+    /// Array shape override, otherwise inherited from the builder.
+    shape: Option<Vec<u64>>,
+    /// Chunk shape override, otherwise inherited from the builder.
+    chunks: Option<Vec<u64>>,
 }
 
 impl LayerConfig {
@@ -121,6 +125,8 @@ impl LayerConfig {
             name: name.into(),
             fill,
             dtype: FeatureDataType::default(),
+            shape: None,
+            chunks: None,
         }
     }
 
@@ -131,6 +137,18 @@ impl LayerConfig {
     /// keep fill values within the target type's range.
     pub(crate) fn with_dtype(mut self, dtype: FeatureDataType) -> Self {
         self.dtype = dtype;
+        self
+    }
+
+    /// Override the array shape. If the rank changes, also set [`Self::with_chunks`].
+    pub(crate) fn with_dimensions(mut self, shape: &[u64]) -> Self {
+        self.shape = Some(shape.to_vec());
+        self
+    }
+
+    /// Override the chunk shape for this layer only.
+    pub(crate) fn with_chunks(mut self, chunks: &[u64]) -> Self {
+        self.chunks = Some(chunks.to_vec());
         self
     }
 
@@ -212,17 +230,13 @@ impl FeaturesTestBuilder {
         }
     }
 
-    /// Set the N-D array shape.
-    ///
-    /// The length of `shape` determines the rank of every layer
-    /// produced by this builder and must match the length passed to
-    /// [`chunks`](Self::chunks).
+    /// Set the default array shape for layers without [`LayerConfig::with_dimensions`].
     pub(crate) fn dimensions(mut self, shape: &[u64]) -> Self {
         self.shape = shape.to_vec();
         self
     }
 
-    /// Set the N-D chunk shape.
+    /// Set the default chunk shape for layers without [`LayerConfig::with_chunks`].
     ///
     /// Must have the same length as the value passed to
     /// [`dimensions`](Self::dimensions).
@@ -248,25 +262,7 @@ impl FeaturesTestBuilder {
     /// if any dimension or chunk size is zero, or if any downstream
     /// Zarr or filesystem call fails.
     pub(crate) fn build(self) -> Result<(TempDir, AsyncReadableListableStorage)> {
-        if self.shape.len() != self.chunks.len() {
-            return Err(Error::Undefined(format!(
-                "shape rank {} does not match chunks rank {}",
-                self.shape.len(),
-                self.chunks.len(),
-            )));
-        }
-        if self.shape.contains(&0) {
-            return Err(Error::Undefined(format!(
-                "shape contains a zero dimension: {:?}",
-                self.shape
-            )));
-        }
-        if self.chunks.contains(&0) {
-            return Err(Error::Undefined(format!(
-                "chunks contains a zero dimension: {:?}",
-                self.chunks
-            )));
-        }
+        Self::validate_layout(&self.shape, &self.chunks)?;
 
         let tmp = TempDir::new()?;
 
@@ -293,16 +289,42 @@ impl FeaturesTestBuilder {
     // Private helpers
     // -----------------------------------------------------------------------
 
+    /// Check that the array and chunk shapes have matching ranks and positive extents.
+    fn validate_layout(shape: &[u64], chunks: &[u64]) -> Result<()> {
+        if shape.len() != chunks.len() {
+            return Err(Error::Undefined(format!(
+                "shape rank {} does not match chunks rank {}",
+                shape.len(),
+                chunks.len(),
+            )));
+        }
+        if shape.contains(&0) {
+            return Err(Error::Undefined(format!(
+                "shape contains a zero dimension: {shape:?}"
+            )));
+        }
+        if chunks.contains(&0) {
+            return Err(Error::Undefined(format!(
+                "chunks contains a zero dimension: {chunks:?}"
+            )));
+        }
+        Ok(())
+    }
+
+    /// Write one layer using its overrides and the builder's defaults.
     fn write_layer(
         &self,
         store: &ReadableWritableListableStorage,
         config: &LayerConfig,
     ) -> Result<()> {
-        let dim_names: Vec<String> = (0..self.shape.len()).map(|i| format!("dim_{i}")).collect();
+        let shape = config.shape.as_deref().unwrap_or(&self.shape);
+        let chunks = config.chunks.as_deref().unwrap_or(&self.chunks);
+        Self::validate_layout(shape, chunks)?;
+        let dim_names: Vec<String> = (0..shape.len()).map(|i| format!("dim_{i}")).collect();
 
         let array = ArrayBuilder::new(
-            self.shape.clone(),
-            self.chunks.clone(),
+            shape.to_vec(),
+            chunks.to_vec(),
             config.dtype.zarrs_dtype(),
             config.dtype.fill_value(),
         )
@@ -311,9 +333,8 @@ impl FeaturesTestBuilder {
 
         array.store_metadata()?;
 
-        let flat = self.generate_flat(&config.fill)?;
-        let shape_usize: Vec<usize> = self
-            .shape
+        let flat = Self::generate_flat(shape, &config.fill)?;
+        let shape_usize: Vec<usize> = shape
             .iter()
             .map(|&d| {
                 usize::try_from(d).map_err(|_| {
@@ -323,13 +344,6 @@ impl FeaturesTestBuilder {
                 })
             })
             .collect::<Result<_>>()?;
-        let chunk_ranges: Vec<std::ops::Range<u64>> = self
-            .shape
-            .iter()
-            .zip(&self.chunks)
-            .map(|(&s, &c)| 0..s.div_ceil(c))
-            .collect();
-        let subset = ArraySubset::new_with_ranges(&chunk_ranges);
 
         macro_rules! store_as {
             ($T:ty) => {{
@@ -338,7 +352,7 @@ impl FeaturesTestBuilder {
                     flat.into_iter().map(|v| v as $T).collect(),
                 )
                 .map_err(|e| Error::Undefined(e.to_string()))?;
-                array.store_chunks(&subset, &data)?;
+                array.store_array_subset(&array.subset_all(), &data)?;
             }};
         }
 
@@ -360,16 +374,13 @@ impl FeaturesTestBuilder {
 
     /// Generate the flat `f32` values described by `fill`.
     ///
-    /// Values are emitted in row-major (C) order over `self.shape`.
+    /// Values are emitted in row-major (C) order over the layer's shape.
     /// All fill strategies produce `f32` values.  The caller is
     /// responsible for casting to the target element type before writing.
-    fn generate_flat(&self, fill: &FillStrategy) -> Result<Vec<f32>> {
-        let size_u64: u64 = self.shape.iter().try_fold(1u64, |acc, &d| {
+    fn generate_flat(shape: &[u64], fill: &FillStrategy) -> Result<Vec<f32>> {
+        let size_u64: u64 = shape.iter().try_fold(1u64, |acc, &d| {
             acc.checked_mul(d).ok_or_else(|| {
-                Error::Undefined(format!(
-                    "shape product overflows u64 (shape={:?})",
-                    self.shape
-                ))
+                Error::Undefined(format!("shape product overflows u64 (shape={shape:?})"))
             })
         })?;
         let size: usize = usize::try_from(size_u64).map_err(|_| {
@@ -390,14 +401,14 @@ impl FeaturesTestBuilder {
 
             FillStrategy::Custom(f) => {
                 let mut values = Vec::with_capacity(size);
-                let ndim = self.shape.len();
+                let ndim = shape.len();
                 let mut idx = vec![0u64; ndim];
                 for _ in 0..size {
                     values.push(f(&idx));
                     // Row-major increment: last dim varies fastest.
                     for d in (0..ndim).rev() {
                         idx[d] += 1;
-                        if idx[d] < self.shape[d] {
+                        if idx[d] < shape[d] {
                             break;
                         }
                         idx[d] = 0;
@@ -534,6 +545,41 @@ mod tests {
                 zarrs::array::Array::open(sync_store.clone(), &format!("/{name}")).is_ok(),
                 "layer {name} should exist on disk"
             );
+        }
+    }
+
+    /// Custom fills follow the overridden axes, including partial edge chunks.
+    #[test]
+    fn builder_uses_layer_layout_for_custom_fill() {
+        let (tmp, _) = FeaturesTestBuilder::new()
+            .layer(
+                LayerConfig::custom("grid", |idx| (10 * idx[1] + idx[2]) as f32)
+                    .with_dimensions(&[1, 2, 3])
+                    .with_chunks(&[1, 2, 2]),
+            )
+            .layer(LayerConfig::ones("default"))
+            .build()
+            .unwrap();
+        let store = Arc::new(FilesystemStore::new(tmp.path()).unwrap());
+        let grid = zarrs::array::Array::open(store.clone(), "/grid").unwrap();
+        assert_eq!(grid.shape(), &[1, 2, 3]);
+        assert_eq!(grid.chunk_grid().grid_shape(), &[1, 1, 2]);
+        let values: Vec<f32> = grid.retrieve_array_subset(&grid.subset_all()).unwrap();
+        assert_eq!(values, [0., 1., 2., 10., 11., 12.]);
+        let default = zarrs::array::Array::open(store, "/default").unwrap();
+        assert_eq!(default.shape(), &[8, 8]);
+        assert_eq!(default.chunk_grid().grid_shape(), &[2, 2]);
+    }
+
+    /// A layer override must be compatible with the layout it inherits.
+    #[test]
+    fn builder_rejects_invalid_layer_overrides() {
+        for layer in [
+            LayerConfig::ones("rank").with_dimensions(&[2, 3, 4]),
+            LayerConfig::ones("empty").with_dimensions(&[0, 4]),
+            LayerConfig::ones("chunks").with_chunks(&[2, 0]),
+        ] {
+            assert!(FeaturesTestBuilder::new().layer(layer).build().is_err());
         }
     }
 
