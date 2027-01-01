@@ -87,9 +87,10 @@ impl Features {
     ///
     /// # Note
     ///
-    /// Subsets and cost calculations use positional indexing, so axes must
-    /// already be in the same order. Matching names and lengths do not
-    /// guarantee coordinate alignment, which is not checked here.
+    /// Dimension names, lengths and ordering are validated because
+    /// subsets and cost calculations rely on positional indexing.
+    /// However, matching dimensions do not guarantee coordinate
+    /// alignment. Coordinate values and their ordering are not checked.
     ///
     /// # Errors
     ///
