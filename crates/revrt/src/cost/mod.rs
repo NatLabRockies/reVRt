@@ -4,6 +4,7 @@ mod inputs;
 
 use core::f32;
 use ndarray::{ArrayD, Axis, IxDyn, stack};
+use std::collections::HashSet;
 use std::convert::TryFrom;
 use tracing::{debug, trace};
 
@@ -106,6 +107,37 @@ impl CostFunction {
         let cost_input: CostFunctionInput = serde_json::from_str(json)
             .map_err(|error| crate::error::Error::Undefined(error.to_string()))?;
         Self::try_from(cost_input)
+    }
+
+    /// Collect the unique source feature names required by this cost function.
+    ///
+    /// Includes base and invariant cost layers, layer and option multipliers,
+    /// friction layers, barriers, and driver zones across all routing options.
+    /// Names are borrowed from the configuration without reading the feature store.
+    /// Repeated references appear once in the set but remain unchanged in the
+    /// calculation.
+    #[allow(dead_code, reason = "Pending async scenario shape validation")]
+    pub(crate) fn required_features(&self) -> HashSet<&str> {
+        let mut features = HashSet::new();
+
+        for layer in &self.cost_layers {
+            features.extend(layer.feature_names());
+        }
+
+        for layers in self.option_cost_multiplier_layers.iter().flatten() {
+            features.extend(layers.iter().map(String::as_str));
+        }
+
+        for layer in self.friction_layers.iter().flatten() {
+            features.extend(layer.feature_names());
+        }
+
+        for layer in self.barrier_layers.iter().flatten() {
+            features.extend(layer.feature_names());
+        }
+
+        features.extend(self.drivers.feature_names());
+        features
     }
 
     /// Return a copy of this cost function with all barrier layers removed.
@@ -500,6 +532,67 @@ mod test {
     use zarrs::array::ArraySubset;
     use zarrs::filesystem::FilesystemStore;
     use zarrs::storage::ReadableListableStorage;
+
+    /// Verify that shared features appear only once across components and options.
+    #[test]
+    fn required_features_includes_only_referenced_layers() {
+        let cost = CostFunction::from_json(
+            r#"{
+                "routing_options": {
+                    "overhead": {
+                        "cost_layers": [
+                            {"layer_name": "land"},
+                            {"layer_name": "tower", "multiplier_layer": ["slope", "soil"]},
+                            {"layer_name": "crossing", "is_invariant": true}
+                        ],
+                        "cost_multiplier_layer": ["region", "slope"],
+                        "barrier_layers": [
+                            {"layer_name": "water", "barrier_operator": "gt", "barrier_threshold": 0}
+                        ]
+                    },
+                    "underground": {
+                        "cost_layers": [{"layer_name": "land"}, {"layer_name": "cable"}],
+                        "friction_layers": [
+                            {"layer_name": "wetland"},
+                            {"multiplier_layer": ["rock", "depth"]}
+                        ]
+                    }
+                },
+                "drivers": {
+                    "zones": [
+                        {"layer_name": "urban", "mask_operator": "eq", "mask_threshold": 1,
+                         "overhead": "excluded"}
+                    ]
+                }
+            }"#,
+        )
+        .unwrap();
+
+        assert_eq!(
+            cost.required_features(),
+            HashSet::from([
+                "land", "tower", "slope", "soil", "crossing", "region", "water", "cable",
+                "wetland", "rock", "depth", "urban",
+            ])
+        );
+    }
+
+    /// Verify that cost features are collected when all optional components are absent.
+    #[test]
+    fn required_features_with_only_cost_layers() {
+        let cost = CostFunction::from_json(
+            r#"{
+                "routing_options": {
+                    "default": {
+                        "cost_layers": [{"layer_name": "A"}, {"layer_name": "B"}]
+                    }
+                }
+            }"#,
+        )
+        .unwrap();
+
+        assert_eq!(cost.required_features(), HashSet::from(["A", "B"]));
+    }
 
     fn make_features_for_costs_tests() -> (tempfile::TempDir, LazySubset<f32>) {
         let tmp = samples::ZarrTestBuilder::new()

@@ -30,6 +30,14 @@ pub(crate) struct DriverRuleSet {
 }
 
 impl DriverRuleSet {
+    /// Yield all feature names used by this driver rule set, including duplicates.
+    ///
+    /// Currently, these are the `layer_name` values of all entries in `zones`.
+    /// Extend this iterator whenever a new field references features.
+    pub(super) fn feature_names(&self) -> impl Iterator<Item = &str> {
+        self.zones.iter().map(|zone| zone.layer_name.as_str())
+    }
+
     pub(super) fn new(default: Vec<Option<f32>>, zones: Vec<DriverZoneRule>) -> Self {
         Self { default, zones }
     }
@@ -146,6 +154,15 @@ pub(super) struct CostLayer {
 }
 
 impl CostLayer {
+    /// Yield all feature names used by this cost layer, including duplicates.
+    ///
+    /// Currently, these are `layer_name` and every name in `multiplier_layer`.
+    /// Extend this iterator whenever a new field references features.
+    pub(super) fn feature_names(&self) -> impl Iterator<Item = &str> {
+        std::iter::once(self.layer_name.as_str())
+            .chain(self.multiplier_layer.iter().flatten().map(String::as_str))
+    }
+
     pub(super) fn with_option(mut self, option: u32) -> Self {
         self.option = option;
         self
@@ -176,6 +193,14 @@ pub(super) struct FrictionLayer {
 }
 
 impl FrictionLayer {
+    /// Yield all feature names used by this friction layer, including duplicates.
+    ///
+    /// Currently, these are the names in `multiplier_layers`.
+    /// Extend this iterator whenever a new field references features.
+    pub(super) fn feature_names(&self) -> impl Iterator<Item = &str> {
+        self.multiplier_layers.iter().map(String::as_str)
+    }
+
     pub(super) fn new(
         multiplier_layers: MultiplierLayers,
         multiplier_scalar: Option<f32>,
@@ -200,6 +225,14 @@ pub(crate) struct BarrierLayer {
 }
 
 impl BarrierLayer {
+    /// Yield all feature names used by this barrier layer, including duplicates.
+    ///
+    /// Currently, the only feature name is `layer_name`.
+    /// Extend this iterator whenever a new field references features.
+    pub(super) fn feature_names(&self) -> impl Iterator<Item = &str> {
+        std::iter::once(self.layer_name.as_str())
+    }
+
     pub(super) fn importance(&self) -> Option<u32> {
         self.barrier_importance
     }
