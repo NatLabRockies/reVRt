@@ -25,6 +25,29 @@ pub enum Error {
     #[error("Unsupported data type '{0}' for variable '{1}'")]
     UnsupportedDataType(String, String),
 
+    #[error("Cannot determine common dimensions without feature names")]
+    NoFeaturesRequested,
+
+    #[error("Failed to open metadata for feature {variable:?}: {source}")]
+    FeatureMetadata {
+        variable: String,
+        #[source]
+        source: zarrs::array::ArrayCreateError,
+    },
+
+    #[error("Feature {variable:?} has no dimension name for axis {axis}")]
+    UnnamedFeatureDimension { variable: String, axis: usize },
+
+    #[error(
+        "Inconsistent feature dimensions: {reference:?} has {reference_dimensions:?}, but {variable:?} has {dimensions:?}"
+    )]
+    InconsistentFeatureDimensions {
+        reference: String,
+        reference_dimensions: Vec<(String, u64)>,
+        variable: String,
+        dimensions: Vec<(String, u64)>,
+    },
+
     // #[error("All route end points are invalid: {0}")]
     // InvalidRouteEnd(String),
 

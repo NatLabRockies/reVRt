@@ -25,16 +25,18 @@ mod lazy_subset;
 #[cfg(test)]
 mod samples;
 
+use std::collections::BTreeSet;
 use std::future::Future;
 use std::sync::Arc;
 
+use futures::future::try_join_all;
 use object_store::local::LocalFileSystem;
-use tracing::debug;
-use zarrs::array::ArraySubset;
+use tracing::{debug, trace};
+use zarrs::array::{Array, ArraySubset};
 use zarrs::storage::AsyncReadableListableStorage;
 use zarrs_object_store::AsyncObjectStore;
 
-use crate::error::Result;
+use crate::error::{Error, Result};
 pub(crate) use lazy_subset::AsyncLazyElement;
 pub(crate) use lazy_subset::AsyncLazySubset;
 
@@ -75,6 +77,71 @@ impl Features {
         let storage: AsyncReadableListableStorage = Arc::new(AsyncObjectStore::new(store));
 
         Ok(Self { storage })
+    }
+
+    /// Return the common `(name, length)` pairs in storage order.
+    ///
+    /// Read only metadata, once per distinct name, concurrently. Sorting the
+    /// names makes mismatch reports deterministic even for unordered inputs.
+    /// Data types and chunk layouts may differ.
+    ///
+    /// # Note
+    ///
+    /// Subsets and cost calculations use positional indexing, so axes must
+    /// already be in the same order. Matching names and lengths do not
+    /// guarantee coordinate alignment, which is not checked here.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if no names are supplied, a feature cannot be opened,
+    /// an axis is unnamed, or the ordered dimensions differ.
+    #[allow(dead_code, reason = "Pending async scenario initialization")]
+    pub(super) async fn consistent_dimensions<'a>(
+        &self,
+        names: impl IntoIterator<Item = &'a str>,
+    ) -> Result<Vec<(String, u64)>> {
+        let names: BTreeSet<_> = names.into_iter().collect();
+        debug!(count = names.len(), "Checking feature dimensions");
+        let features = try_join_all(names.into_iter().map(|name| async move {
+            let array = Array::async_open(self.storage.clone(), &format!("/{name}"))
+                .await
+                .map_err(|source| Error::FeatureMetadata {
+                    variable: name.to_owned(),
+                    source,
+                })?;
+            let axis_names = array.dimension_names().as_deref().unwrap_or_default();
+            let mut dimensions = Vec::with_capacity(array.shape().len());
+            for (axis, &length) in array.shape().iter().enumerate() {
+                let axis_name = axis_names
+                    .get(axis)
+                    .and_then(Option::as_deref)
+                    .filter(|s| !s.trim().is_empty())
+                    .ok_or_else(|| Error::UnnamedFeatureDimension {
+                        variable: name.to_owned(),
+                        axis,
+                    })?;
+                dimensions.push((axis_name.to_owned(), length));
+            }
+            trace!(feature = name, ?dimensions, "Retrieved feature dimensions");
+            Ok::<_, Error>((name, dimensions))
+        }))
+        .await?;
+
+        let mut features = features.into_iter();
+        let (reference, reference_dimensions) =
+            features.next().ok_or(Error::NoFeaturesRequested)?;
+        for (variable, dimensions) in features {
+            if dimensions != reference_dimensions {
+                return Err(Error::InconsistentFeatureDimensions {
+                    reference: reference.to_owned(),
+                    reference_dimensions,
+                    variable: variable.to_owned(),
+                    dimensions,
+                });
+            }
+        }
+        debug!(dimensions = ?reference_dimensions, "Confirmed consistent feature dimensions");
+        Ok(reference_dimensions)
     }
 
     /// Creates an `AsyncLazySubset` over the requested region
@@ -132,7 +199,129 @@ mod test {
     use zarrs::array::ArraySubset;
 
     use super::Features;
-    use super::samples::{FeaturesTestBuilder, LayerConfig};
+    use super::samples::{FeatureDataType, FeaturesTestBuilder, LayerConfig};
+    use crate::error::Error;
+
+    /// Create layers with different ranks, extents, types and chunk layouts.
+    fn dimensions_fixture() -> (tempfile::TempDir, Features) {
+        let (tmp, storage) = FeaturesTestBuilder::new()
+            .dimensions(&[2, 3, 4, 5, 6])
+            .chunks(&[2, 3, 4, 5, 1])
+            .layer(LayerConfig::ones("A"))
+            .layer(
+                LayerConfig::ones("B")
+                    .with_dtype(FeatureDataType::Int16)
+                    .with_chunks(&[2, 3, 4, 5, 3]),
+            )
+            .layer(LayerConfig::ones("short").with_dimensions(&[2, 3, 4, 5, 1]))
+            .layer(
+                LayerConfig::ones("lower_rank")
+                    .with_dimensions(&[2, 3, 4, 5])
+                    .with_chunks(&[2, 3, 4, 5]),
+            )
+            .build()
+            .unwrap();
+        (tmp, Features { storage })
+    }
+
+    /// Only requested dimensions matter, not chunking, data type or repeated names.
+    #[tokio::test]
+    async fn consistent_dimensions_preserves_selected_axes() {
+        let (_tmp, features) = dimensions_fixture();
+        let dimensions = features
+            .consistent_dimensions(["B", "A", "B"])
+            .await
+            .unwrap();
+        assert_eq!(
+            dimensions,
+            [
+                ("dim_0".into(), 2),
+                ("dim_1".into(), 3),
+                ("dim_2".into(), 4),
+                ("dim_3".into(), 5),
+                ("dim_4".into(), 6),
+            ]
+        );
+        let single = features
+            .consistent_dimensions(["lower_rank"])
+            .await
+            .unwrap();
+        assert_eq!(single, dimensions[..4]);
+    }
+
+    /// Report both names and full shapes for unequal extents or ranks.
+    #[tokio::test]
+    async fn consistent_dimensions_reports_mismatches() {
+        let (_tmp, features) = dimensions_fixture();
+        for (name, expected) in [
+            ("short", vec![2, 3, 4, 5, 1]),
+            ("lower_rank", vec![2, 3, 4, 5]),
+        ] {
+            let error = features
+                .consistent_dimensions([name, "A"])
+                .await
+                .unwrap_err();
+            assert!(matches!(error, Error::InconsistentFeatureDimensions {
+                reference, reference_dimensions, variable, dimensions
+            } if reference == "A" && reference_dimensions.iter().map(|d| d.1).eq([2, 3, 4, 5, 6])
+                && variable == name && dimensions.iter().map(|d| d.1).eq(expected)));
+        }
+    }
+
+    /// A square grid hides swapped axes from a shape-only comparison.
+    #[tokio::test]
+    async fn consistent_dimensions_rejects_swapped_or_unnamed_axes() {
+        use std::sync::Arc;
+        use zarrs::array::{ArrayBuilder, data_type};
+        use zarrs::filesystem::FilesystemStore;
+
+        let (tmp, storage) = FeaturesTestBuilder::new()
+            .dimensions(&[2, 2])
+            .chunks(&[2, 2])
+            .layer(LayerConfig::ones("A"))
+            .build()
+            .unwrap();
+        let features = Features { storage };
+        let store = Arc::new(FilesystemStore::new(tmp.path()).unwrap());
+        for (path, names) in [
+            ("/swapped", Some(vec![Some("dim_1"), Some("dim_0")])),
+            ("/unnamed", None),
+            ("/partial", Some(vec![Some("x"), None])),
+        ] {
+            ArrayBuilder::new(vec![2, 2], vec![2, 2], data_type::float32(), 0.0_f32)
+                .dimension_names(names)
+                .build(store.clone(), path)
+                .unwrap()
+                .store_metadata()
+                .unwrap();
+        }
+        assert!(matches!(
+            features.consistent_dimensions(["A", "swapped"]).await,
+            Err(Error::InconsistentFeatureDimensions { .. })
+        ));
+
+        for (name, expected_axis) in [("unnamed", 0), ("partial", 1)] {
+            assert!(matches!(
+                features.consistent_dimensions([name]).await,
+                Err(Error::UnnamedFeatureDimension { variable, axis })
+                    if variable == name && axis == expected_axis
+            ));
+        }
+    }
+
+    /// Distinguish an empty request from a named feature that cannot be opened.
+    #[tokio::test]
+    async fn consistent_dimensions_rejects_empty_or_missing_features() {
+        let (_tmp, features) = dimensions_fixture();
+        assert!(matches!(
+            features.consistent_dimensions([]).await,
+            Err(Error::NoFeaturesRequested)
+        ));
+        assert!(matches!(
+            features.consistent_dimensions(["A", "missing"]).await,
+            Err(Error::FeatureMetadata { variable, .. }) if variable == "missing"
+        ));
+    }
 
     /// Verify that `Features::lazy_subset()` produces an `AsyncLazySubset`
     /// that correctly loads data from the underlying store. Tests both a
